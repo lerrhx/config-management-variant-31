@@ -1,0 +1,23 @@
+start: statement*
+?statement: "const" NAME "=" value -> declaration
+          | value
+?value: NUMBER -> number
+      | array
+      | "$(" expr ")" -> evaluation
+array: "({" [value ("," value)*] "})"
+?expr: expr "+" product -> add
+     | expr "-" product -> subtract
+     | product
+?product: product "*" atom -> multiply
+        | atom
+?atom: NUMBER -> number
+     | NAME -> reference
+     | array
+     | "len" "(" expr ")" -> length
+     | "min" "(" expr ("," expr)* ")" -> minimum
+     | "(" expr ")"
+NAME: /[A-Z]+/
+NUMBER: /-?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?/
+%ignore /\*>[^\r\n]*/
+%import common.WS
+%ignore WS
